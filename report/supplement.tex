@@ -1,0 +1,40 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,subcaption,xspace}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\AUROC}{AUROC\xspace}
+\newcommand{\BIC}{BIC\xspace}
+\newcommand{\CEs}{confident errors\xspace}
+\begin{document}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_main_auroc.pdf}
+  \caption{\AUROC (95\% CI) of every detector on all TEST questions (a) and on the confident ones (b). Disagreement and semantic entropy are informative overall but near chance on the confident subset.}
+  \label{fig:allauroc}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_conformal.pdf}
+    \caption{Conformal abstention, 3B: realised joint risk (left) and coverage (right), mean $\pm$ sd over 200 splits.}
+    \label{fig:conformal}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{fig_bic.pdf}
+    \caption{$\Delta$\BIC and $\Delta$AIC versus $K$ for the covariance type chosen at each size; circles mark the minima.}
+    \label{fig:bic}
+  \end{subfigure}
+  \caption{Conformal abstention with four scores (left) and \BIC/AIC model selection for the mixture (right).}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_tsne.pdf}
+  \caption{t-SNE of the 32-dimensional PCA features of the 3B model (TEST, label-free layer), for two seeds (perplexity 30). Positions, cluster sizes and distances are not meaningful and change with the seed. In both seeds, many confident correct answers sit together, while \CEs are spread out.}
+  \label{fig:tsne}
+\end{figure}
+
+\end{document}

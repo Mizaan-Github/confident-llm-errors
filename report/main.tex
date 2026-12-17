@@ -1,0 +1,236 @@
+% =====================================================================
+%  Advanced Machine Learning -- Project report (5 pages max)
+%  CentraleSupelec, MSc DSBA
+%  Build: `make` (latexmk -pdf)   Clean: `make clean`
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+% ---------- Encoding & fonts ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Layout ----------
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[skip=4pt plus 1pt]{parskip}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.6ex plus .5ex minus .2ex}{0.8ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .4ex minus .2ex}{0.5ex plus .2ex}
+
+% ---------- Maths ----------
+\usepackage{amsmath,amssymb}
+
+% ---------- Tables, figures, units ----------
+\usepackage{booktabs}
+
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+\usepackage{subcaption}
+
+% ---------- Lists ----------
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=*}
+
+% ---------- Colours & boxes ----------
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{linkblue}{HTML}{1F4E9A}
+\definecolor{aired}{HTML}{A01F2E}
+
+% ---------- Bibliography ----------
+\usepackage[authoryear,round,sort&compress]{natbib}
+\setlength{\bibsep}{1pt}
+\renewcommand{\bibfont}{\footnotesize}
+
+% ---------- Links (load late), cleveref last ----------
+\usepackage{url}
+\usepackage[colorlinks=true, linkcolor=linkblue, citecolor=linkblue,
+            urlcolor=linkblue, pdfborder={0 0 0}]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+
+
+% ---------- Repeated terms ----------
+\usepackage{xspace}
+\newcommand{\GMM}{GMM\xspace}
+\newcommand{\EM}{EM\xspace}
+\newcommand{\BIC}{BIC\xspace}
+\newcommand{\AUROC}{AUROC\xspace}
+\newcommand{\AUPRC}{AUPRC\xspace}
+\newcommand{\ECE}{ECE\xspace}
+\newcommand{\LLM}{LLM\xspace}
+\newcommand{\CE}{confident error\xspace}
+\newcommand{\CEs}{confident errors\xspace}
+
+% ---------- Maths shorthands ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% ---------- Title block ----------
+\newcommand{\ReportTitle}{When all samples agree: do confident \LLM errors leave a label-free signature in hidden states?}
+\newcommand{\CodeURL}{https://github.com/Mizaan-Github/confident-llm-errors}
+
+\hypersetup{pdftitle={AML project report}, pdfauthor={Mizaan Katchera}}
+
+
+\begin{document}
+\enlargethispage{12pt}
+
+\begin{center}
+  {\LARGE\bfseries \ReportTitle\par}
+  \vspace{0.6em}
+  {\large Mizaan Katchera\par}
+  \vspace{0.2em}
+  {\small MSc Data Sciences \& Business Analytics, CentraleSupélec \quad$\cdot$\quad Advanced Machine Learning\par}
+  {\small Code and results: \href{\CodeURL}{\nolinkurl{github.com/Mizaan-Github/confident-llm-errors}}\par}
+\end{center}
+
+% ---------- Declaration of AI use (required, must stay in red at the top) ----------
+\begin{tcolorbox}[enhanced, colframe=aired, colback=aired!2, boxrule=0.5pt,
+  arc=2pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  fonttitle=\bfseries, coltitle=white, colbacktitle=aired,
+  title={Declaration of AI use}]
+\footnotesize\color{aired}
+\textbf{Literature review.} I used Claude to screen more papers than I could read in full. This helped me decide which papers to read closely and left more time to interpret the results. I checked the references I cited.
+
+\textbf{Code and mathematics.} I designed the comparison between hidden states and output features. Claude Code implemented most of the pipeline from my specifications and helped me derive and check the scoring and abstention rules.
+
+\textbf{Analysis.} I used Claude to explore alternative explanations and suggest checks. At 0.5B, I reconsidered my initial conclusion when the advantage of hidden states disappeared after removing duplicates and accounting for copied answers.
+
+\textbf{Writing and revision.} Claude drafted substantial sections from my notes and early drafts and helped edit the English. I revised the report over several passes and checked the figures against the outputs. I also used AI for code review and consistency checks.
+\end{tcolorbox}
+
+\suppressfloats[t]
+
+\begin{abstract}
+\noindent When all eight samples agree with a model's greedy answer, disagreement cannot distinguish a correct answer from a confident error. Can hesitation on other questions help? We fit a Gaussian mixture by \EM on PCA-reduced hidden states and use it to transfer disagreement across questions without correctness labels. On 1{,}910 TriviaQA questions, the score meets our detection criterion only for Qwen2.5-Instruct 3B (\AUROC 0.70 [0.65, 0.75] on confident TEST answers). It falls short at 0.5B and 1.5B. At 3B, both negative sequence log-probability and a linear predictor of disagreement reach 0.80. A supervised hidden-state probe leads its output-based counterpart by 0.052, but the paired interval includes zero.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction and research question}\label{sec:intro}
+Sampling-based uncertainty scores ask a language model the same question several times and read disagreement between the answers as a sign of error. Self-consistency and semantic entropy \citep{kuhn2023semantic,farquhar2024detecting} work when the model hesitates. When it does not, they fail. If every sample agrees with the greedy answer, disagreement is zero and semantic entropy is nearly always zero too, whether the answer is right or wrong. We call such a wrong answer a \emph{\CE}. A user is unlikely to question such an error, and it is common: 30\% of the confident answers of our 3B model are wrong.
+
+Supervised probes show that hidden states often separate right from wrong \citep{azaria2023internal,marks2024geometry}, but they need correctness labels. We ask: \emph{using only label-free signals, can a Gaussian mixture fitted on hidden states rank the \CEs of an \LLM above its confident correct answers, and does this change with model size?} The intuition is that a question whose representation falls in a region where the model usually hesitates should inherit that hesitation, even if the model did not hesitate on it. We fixed two hypotheses and their success criteria before the final runs (an early 0.5B run, scored on TEST, led to the duplicate removal and copy flag of \cref{sec:negative}):
+\begin{itemize}
+  \item[\textbf{H1}] On confident TEST questions, a label-free \GMM-based score reaches \AUROC $>0.6$, with a 95\% bootstrap interval that excludes $0.5$.
+  \item[\textbf{H2}] A supervised probe on hidden states beats the same probe on output features (paired bootstrap interval of the difference above $0$).
+\end{itemize}
+\textbf{Contributions.} We compare errors with correct answers within the confident subset. Our score transfers disagreement through mixture responsibilities. We also examine how residual errors cluster after calibration and how many questions each detector can answer under a joint risk constraint.
+
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+Semantic entropy clusters sampled answers by meaning \citep{kuhn2023semantic,farquhar2024detecting}; semantic entropy probes regress it from one hidden state to avoid sampling \citep{kossen2024semantic}. Both share the blind spot above, since their target vanishes when samples agree. Supervised probes detect falsehoods and hallucinations from internal states \citep{azaria2023internal,marks2024geometry,wang2026confidently,aiersilan2026hallucination}; we use them as supervised benchmarks. Label-free alternatives need contrast pairs (CCS, \citealp{burns2023discovering}) or, like INSIDE \citep{chen2024inside}, again rely on the spread of several samples. On the output side, modern networks are often miscalibrated \citep{guo2017calibration}, and a calibrated score can still hide sub-groups with different error rates, the grouping loss \citep{perezlebel2023beyond}. Conformal methods turn a score into an abstention rule with a finite-sample guarantee \citep{angelopoulos2024conformal}, for instance for factuality \citep{mohri2024language}.
+
+% =====================================================================
+\clearpage
+\setlength{\parskip}{3pt plus 0.5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\enlargethispage{12pt}
+\section{Setup}\label{sec:setup}
+\textbf{Data and models.} We draw 2{,}000 TriviaQA validation questions without context (seed 1234, \texttt{rc.nocontext}, \citealp{joshi2017triviaqa}). Keeping the first occurrence of each ID removes 90 duplicates before splitting ($N=1{,}910$). On a Colab T4 we run Qwen2.5-Instruct 0.5B, 1.5B and 3B \citep{qwen2024qwen25} in bfloat16 with the same short-answer prompt. We evaluate the greedy answer and draw $S=8$ samples at $T=0.7$ (96-question pilot, \cref{sec:negative}), with a 16-token limit, no top-$p$ or top-$k$ truncation and no repetition penalty. We store greedy token log-probabilities and entropies, plus hidden states at the final prompt and answer tokens in every layer.
+
+\textbf{Labels and \CEs.} An answer is correct if, after lowercasing, deleting ASCII punctuation, removing English articles and collapsing whitespace, it equals a gold alias (exact match); a lenient variant, used for robustness only, accepts an answer that contains an alias. As a lexical proxy for semantic entropy, we cluster the $S$ samples by average-linkage hierarchical clustering on $1-F_1$ (token F1 of normalised answers) and cut at $0.5$. For question $i$ with greedy answer $\hat a_i$, samples $a_{ij}$ and hidden state $h_i^{(\ell,\mathrm{pos})}\in\R^D$:
+\begin{equation*}
+e_i=\1[\hat a_i\text{ wrong}],\qquad
+d_i=1-\tfrac1S\textstyle\sum_{j}\1\bigl[1-F_1(\hat a_i,a_{ij})\le0.5\bigr],\qquad
+c_i=\1[d_i=0],
+\end{equation*}
+and a \CE is a question with $c_i=e_i=1$: a wrong answer with token $F_1\ge0.5$ against each sample. On this subset $d_i=0$ by construction, and semantic entropy is zero except when samples that each match $\hat a_i$ fall into two clusters.
+
+% =====================================================================
+\section{Methods}\label{sec:methods}
+\textbf{Baselines.} Every score is oriented so that higher means ``more likely wrong''. Baselines are the negative mean and total (sequence) log-probability of the greedy tokens, the mean token entropy, semantic entropy, $d_i$, answer and question length, and a flag for answers that copy a span of the question.
+
+\textbf{\texorpdfstring{Label-free score: \GMM fitted by \EM, selected by \BIC.}{Label-free score: GMM fitted by EM, selected by BIC.}} At each layer and position, PCA reduces standardised $h_i$ to $z_i$ ($q=32$, 31--52\% of DEV variance). We fit $f(z)=\sum_{k}p_k\,\mathcal N(z;\mu_k,\Sigma_k)$ by \EM \citep{dempster1977maximum} for $K\in\{1,\dots,12\}$ with diagonal or full $\Sigma_k$, and keep the lowest $\mathrm{BIC}=-2\ell_{\mathrm{obs}}(\hat\theta)+m\log n$ \citep{schwarz1978estimating}. The likelihood is unbounded, so $\varepsilon I$ is added to each $\Sigma_k$ ($\varepsilon=10^{-3}$), and each \BIC fit keeps the best of 5 $k$-means initialisations. No label enters. The main score lets a question inherit the disagreement of its region:
+\begin{equation*}
+s(x)=\textstyle\sum_{k=1}^K\gamma_k(x)\,\bar d_k,\qquad
+\bar d_k=\sum_{i\in\mathrm{DEV}}\gamma_{ik}d_i\Big/\sum_{i\in\mathrm{DEV}}\gamma_{ik}.
+\end{equation*}
+A confident question has $d_i=0$, but $s$ is high if its components disagree on DEV; since $\bar d_k$ is computed per component, label switching is harmless. We also report the density score $-\log f(z)$, and a logistic regression fitted to $\1[d_i>0]$ on the same $z$ (``linear map to disagreement''). Both are label-free. \emph{Layer selection without labels:} for each position and layer, 5-fold CV on DEV fits a \GMM ($K=6$, diagonal) on four folds and scores the \AUROC of $s$ for $\1[d_i>0]$ on the fifth. A second arm fixes, a priori, the answer token at about $2/3$ of the depth.
+
+\textbf{Supervised probes.} On the same features, a logistic regression and a linear SVM (with $C=0.1$ and $0.01$ fixed a priori) and LDA (with $q\ll n$, the pooled covariance is well estimated) predict $e_i$ from all DEV questions. Their layer and position maximise, in 5-fold CV on DEV, the logistic regression's \AUROC on the confident questions of the held-out fold. For H2 the same logistic regression uses nine standardised output features instead (log-probability and entropy statistics, length, semantic entropy, $d_i$, copy flag).
+
+\textbf{Protocol and statistics.} Questions are split once, at random, into DEV and TEST (50/50, seed 0). We fit the final models and select layers on DEV. Scaling and PCA use all of DEV before cross-validation, so validation folds contribute to preprocessing. The pilot overlaps the study sample and the initial 0.5B TEST run informed the protocol. We report \AUROC on the confident TEST questions (the target of H1--H2), with 95\% percentile bootstrap intervals over questions (1{,}000 resamples, \citealp{efron1979bootstrap}) and a paired bootstrap for differences. Controls: a permutation null (DEV $d_i$ shuffled 200 times), random directions in $z$-space, $K\in\{2,4,8,16\}$, $q\in\{8,16,32,64\}$ (diagonal), four more split seeds, lenient labels, clustering cuts $0.3$ and $0.7$, removal of truncated or question-copying answers, and answer-length strata.
+
+\textbf{Grouping loss.} With confidence $\hat p_i$ the sequence probability, we report the \ECE (10 equal-mass bins, \citealp{guo2017calibration}) before and after isotonic recalibration $\phi(\cdot)$ on DEV. With residuals $r_i=(1-e_i)-\phi(\hat p_i)$, confidence bins $b$ and groups $g_i=\argmax_k\gamma_{ik}$, we estimate the lower bound $\widehat{\mathrm{GL}}=\sum_{b,k}\frac{n_{bk}}{n}\bigl[(\bar r_{bk}-\bar r_b)^2-\frac{v_{bk}}{n_{bk}}(1-\frac{n_{bk}}{n_b})\bigr]$ over cells with $n_{bk}\ge10$, where $v_{bk}$ is the within-cell variance of $r_i$ and the second term removes the finite-sample bias; its null comes from 500 permutations of groups within bins. \par\textbf{Conformal abstention.} The model answers if $s_i\le\lambda$. Conformal risk control \citep{angelopoulos2024conformal} on $n$ calibration questions takes $\hat\lambda=\max\{\lambda:(n\hat R_n(\lambda)+1)/(n+1)\le\alpha\}$, over observed calibration scores, with $\hat R_n(\lambda)=\frac1n\sum_iL_i(\lambda)$, (abstaining on all if no $\lambda$ qualifies) for the joint risk $L_i(\lambda)=e_i\1[s_i\le\lambda]$ (answered and wrong), which is monotone and bounded by 1, and guarantees $\E[L_{n+1}(\hat\lambda)]\le\alpha$ under exchangeability. We split TEST 200 times into calibration and evaluation halves.
+
+% =====================================================================
+\clearpage
+\setlength{\intextsep}{6pt}
+\section{Results}\label{sec:results}
+
+\begin{figure}[!h]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_scale.pdf}
+    \caption{Confident-subset \AUROC versus size (95\% CI).}
+    \label{fig:scale}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_layers.pdf}
+    \caption{Per-layer TEST \AUROC at the answer token.}
+    \label{fig:layers}
+  \end{subfigure}
+  \caption{(a) The label-free \GMM score (dark blue squares) falls short of H1 at 0.5B and 1.5B and reaches 0.70 at 3B; output-level scores stay at 0.7--0.8. (b) Descriptive only, never used for selection; the sweep \GMM uses a fixed $K=6$, so values differ from (a). Stars: layers chosen on DEV.}
+  \label{fig:main}
+\end{figure}
+
+\begin{table}[!h]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Detection of \CEs. Top: descriptive statistics (rows 1--3 on all 1{,}910 questions). Below: \AUROC on the confident TEST questions, with 95\% bootstrap intervals; 0.5 is chance. Bold: H1 met. Last row: paired difference of the two supervised probes (H2).}
+  \label{tab:main}
+  \input{tab_main.tex}
+\end{table}
+
+\textbf{Who is confidently wrong.} Accuracy grows from 0.12 to 0.39 with size, and the share of confident answers from 9\% to 40\% (\cref{tab:main}). At every size, confident answers are more often right than non-confident ones: 31\% and 30\% of confident answers are wrong at 1.5B and 3B, compared with 83\% and 82\% of non-confident answers. The nature of \CEs changes with scale. At 0.5B, 44\% of them copy a span of the question (``Which element\dots?'' answered by a word of the question), a format failure; this falls to 4\% at 1.5B and 3\% at 3B, where \CEs are mostly wrong facts stated with confidence.
+
+\textbf{H1: a label-free signature appears at 3B.} The propagated score $s$ falls short of H1 at 0.5B (0.45 [0.31, 0.58]) and 1.5B (0.56 [0.50, 0.63]), but reaches 0.70 [0.65, 0.75] at 3B, which meets H1 (\cref{tab:main,fig:scale}, supplement Fig.~1). At 3B, 116 of 366 confident TEST answers are wrong. The permutation null that keeps the mixture but shuffles $d_i$ on DEV gives $p=0.02$ (null mean 0.51); random directions in $z$-space give 0.50 on average (95\% range 0.33--0.69). The a-priori layer gives 0.66 [0.60, 0.71]. Varying $K$ gives 0.65--0.70 for $K\ge4$; varying $q$ gives 0.68--0.71. The four other splits give 0.67--0.70, lenient labels 0.72, and clustering cuts 0.3/0.7 give 0.68/0.71. Length alone does not explain the score. It beats length by $+0.08$ [0.02, 0.15], and stays at 0.76, 0.71 and 0.64 within answers of 1, 2 and 3--4 tokens. It fails only on the 32 answers of 5--8 tokens (0.40). At 0.5B and 1.5B, no split seed reaches 0.6 (0.40--0.49 and 0.51--0.59).
+
+\newpage
+\textbf{Comparison with simpler scores.} First, $s$ remains below the plain sequence log-probability (0.80 [0.75, 0.84]), and adding the two ranks gives no gain ($-0.001$ [$-0.03$, 0.03]). Second, the \GMM density is at chance at every size (0.47--0.56), so density alone ranks errors poorly. The linear map to disagreement, also label-free, does better (0.76 at 1.5B, 0.80 at 3B). In a post-hoc check, summing its rank and the log-probability's, with no fitted weights, raises \AUROC from 0.796 to 0.841 at 3B ($+0.046$ [0.018, 0.074]) and from 0.70 to 0.76 at 1.5B, but hurts at 0.5B ($-0.12$). Label-free hidden-state information thus appears complementary to output-level signals, but the mixture is not the best way to extract it.
+
+
+\textbf{H2: neither probe wins consistently.} The probe on hidden states trails the probe on output features at 0.5B ($-0.040$ [$-0.113$, 0.023]) and 1.5B ($-0.020$ [$-0.080$, 0.037]), and leads at 3B ($+0.052$ [$-0.001$, 0.106]). All three intervals include zero. H2 fails at every size and the point estimate rises with size, but the intervals overlap. At 3B the lead holds with lenient labels (0.86 vs.\ 0.77) and without question-copying answers (0.85 vs.\ 0.80). LDA and the linear SVM stay within 0.03 of the logistic regression at every size. At 0.5B, where many \CEs are format failures, simple output features are informative on their own (answer length 0.72, copy flag 0.62).
+
+\textbf{Calibration and grouping.} Isotonic recalibration on DEV reduces the \ECE of the sequence probability from 0.05, 0.06 and 0.14 (0.5B, 1.5B, 3B) to 0.02, 0.02 and 0.04. After recalibration, the mixture components still reveal a grouping loss at 0.5B and 1.5B ($\widehat{\mathrm{GL}}=0.011$ and $0.008$, permutation $p\le0.002$ for both), but not at 3B (0.002, $p=0.10$). At small sizes, the components separate kinds of questions with different accuracy at equal confidence, even though they do not rank \CEs.
+
+\textbf{Conformal abstention.} At 3B and $\alpha=0.1$, negative log-probability gives a mean joint risk of 0.098 (SD 0.019) across splits. The bound holds in expectation (supplement, Fig.~2a). The scores differ in coverage. At $\alpha=0.1$, the model answers 35\% of TEST questions with the log-probability, 37\% with the hidden-state probe, 27\% with $s$, and, with semantic entropy, nothing at all in 94\% of splits: it cannot tell confident right answers from \CEs. With the log-probability, 28\% of answered questions are still wrong: the guarantee bounds the joint risk, not the selective one.
+
+% =====================================================================
+\section{What did not work}\label{sec:negative}
+\textbf{\BIC optimises density fit.} At 1.5B, \BIC chose $K=3$ full-covariance components, and $s$ failed (0.56). With $K=8$ or $16$ the same score reaches 0.66 on TEST, and the $K=6$ sweep gives a median of 0.64 over layers (0.53--0.69), as high as at 3B (median 0.63; \cref{fig:layers}). \BIC rewards the fit of $f$, and a few broad components may average $\bar d_k$ away. The criterion was also near the limit of its validity: three full $32$-dimensional components have $m=1{,}682$ free parameters for $n=955$ DEV points, and $q=32$ does not satisfy $d\ll\sqrt N$. AIC kept falling up to $K=12$, the edge of our grid (supplement, Fig.~2b). The larger $K$ values were inspected on TEST. A fair follow-up would choose $K$ by predicting disagreement within DEV and evaluate once on fresh questions. At 0.5B, the label-free criterion selected a layer where the score dips.
+
+\textbf{Temperature 1.0.} In the pilot, $T=1.0$ left only 3 of 96 answers confident (2 wrong); $T=0.5$ gave 28/96. We kept $T=0.7$ (14/96); ``confident'' depends on this choice.
+
+\textbf{A false positive for H2.} An early run at 0.5B showed the hidden-state probe ahead of output features. The lead vanished once we removed the 90 duplicate questions, which leaked across DEV and TEST, and added the copy flag to the output features. Since both changes were made together, we cannot attribute the reversal to either one alone.
+
+\textbf{Silent defaults and hardware.} A code review found that Qwen's default repetition penalty had been applied, so the ``greedy'' answer was not the argmax; all runs were redone without it. Moving from a laptop GPU to Colab, the 0.5B hidden-state probe went from 0.91 to 0.84 (chosen layer 13, then 20) and the log-probability from 0.805 to 0.810: with only 24 confident correct TEST answers, small numerical differences change the probe's choices.
+
+% =====================================================================
+\clearpage
+\section{Discussion, limitations and conclusion}\label{sec:discussion}
+Without any correctness label, a mixture on hidden states finds a signature of \CEs in Qwen2.5-3B. The descriptive sweep suggests that the same signature exists at 1.5B, where our pre-specified pipeline missed it, and that it is weak or absent at 0.5B. Propagation outperforms density at 3B. Why 0.5B differs is open: larger models may organise knowledge so that regions of hesitation become coherent, or the change in the kind of \CEs (format errors at 0.5B, wrong facts at 3B) and the larger confident sets at 3B (366 TEST questions vs.\ 88) may explain part of it. Three sizes of one model family cannot separate the two, and a t-SNE view shows no clean cluster of \CEs (supplement, Fig.~3).
+
+\textbf{Limitations.} One model family, one dataset, three sizes and 1{,}910 questions; at 0.5B the intervals are wide. Labels use exact match. The lenient variant changes 3--4\% of labels, and our conclusions hold under it, but some \CEs are probably correct paraphrases. ``Confident'' means 8 of 8 samples at $T=0.7$. Split seeds reuse the layers, $K$ and covariance chosen on seed 0, and all intervals are conditional on the DEV fit and selections. Computation is in bfloat16, so reruns on other hardware differ slightly (\cref{sec:negative}).
+
+\textbf{Conclusion.} H1 holds only at 3B. H2 fails at all three sizes and compares separate probes, so it cannot establish the incremental value of hidden states. For a deployment with access to token probabilities, I would start with negative sequence log-probability. It outperforms the mixture at every size and needs only one generation. The strongest reason to study hidden states further is the exploratory gain from combining the linear predictor with log-probability at 3B. The loss at 0.5B makes replication on a new model family essential before using that combination for abstention \citep{ren2023robots}.
+
+\bibliographystyle{plainnat}
+{\footnotesize\bibliography{references}}
+
+\end{document}
