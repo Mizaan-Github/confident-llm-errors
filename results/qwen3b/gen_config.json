@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "n": 2000,
+  "k": 8,
+  "temperature": 0.7,
+  "max_new_tokens": 16,
+  "batch": 16,
+  "seed": 0,
+  "out": "data/qwen3b",
+  "device": "cuda",
+  "system_prompt": "You are a trivia expert. Answer with the shortest possible answer: a name, a number or a few words. No explanation.",
+  "dataset": "mandarjoshi/trivia_qa rc.nocontext validation",
+  "subset_seed": 1234,
+  "stop_ids": [
+    151643,
+    151645
+  ],
+  "repetition_penalty": 1.0,
+  "dtype": "torch.bfloat16"
+}
