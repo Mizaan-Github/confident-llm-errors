@@ -1,0 +1,3 @@
+T=1.0: n=96 acc(EM)=0.115 acc(lenient)=0.156 confident=3 confident errors=2 (66.7% of confident)
+T=0.7: n=96 acc(EM)=0.115 acc(lenient)=0.156 confident=14 confident errors=12 (85.7% of confident)
+T=0.5: n=96 acc(EM)=0.115 acc(lenient)=0.156 confident=28 confident errors=24 (85.7% of confident)

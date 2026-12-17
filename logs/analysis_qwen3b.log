@@ -1,0 +1,45 @@
+{
+ "model_dir": "data/qwen3b",
+ "N": 1910,
+ "n_layers_plus_emb": 37,
+ "accuracy": 0.3858638743455497,
+ "accuracy_lenient": 0.41413612565445024,
+ "label_agreement_EM_vs_lenient": 0.9717277486910995,
+ "frac_confident": 0.4,
+ "n_confident": 764,
+ "n_confident_errors": 233,
+ "error_rate_among_confident": 0.30497382198952877,
+ "error_rate_among_unconfident": 0.8202443280977313,
+ "n_duplicates_removed": 90,
+ "frac_copies_question": 0.010471204188481676,
+ "frac_confident_errors_that_copy": 0.034334763948497854,
+ "frac_truncated": 0.0010471204188481676,
+ "n_dev": 955,
+ "n_test": 955,
+ "n_test_confident": 366,
+ "n_test_confident_errors": 116
+}
+selected: {'labelfree': {'position': 'answer', 'layer': 22, 'dev_cv': 0.7101367449785724}, 'supervised': {'position': 'answer', 'layer': 25, 'dev_cv': 0.8405119808516794}, 'fixed': {'position': 'answer', 'layer': 24}} | GMM: 11 diag
+copies_question                  all 0.499  conf 0.509 [0.493,0.529]
+answer_len_tokens                all 0.656  conf 0.621 [0.558,0.683]
+question_len_chars               all 0.574  conf 0.568 [0.505,0.629]
+neg_mean_logprob                 all 0.859  conf 0.784 [0.736,0.829]
+neg_seq_logprob                  all 0.875  conf 0.796 [0.746,0.843]
+mean_entropy                     all 0.862  conf 0.790 [0.741,0.836]
+semantic_entropy                 all 0.820  conf 0.530 [0.510,0.556]
+disagreement                     all 0.813  conf 0.500 [0.500,0.500]
+gmm_density                      all 0.500  conf 0.552 [0.492,0.617]
+gmm_prop_disagreement            all 0.741  conf 0.701 [0.647,0.752]
+gmm_prop_logprob                 all 0.743  conf 0.708 [0.653,0.758]
+labelfree_logreg_disagreement    all 0.860  conf 0.801 [0.753,0.845]
+gmm_prop_disagreement_fixed      all 0.660  conf 0.659 [0.603,0.715]
+probe_logreg                     all 0.890  conf 0.847 [0.801,0.885]
+probe_lda                        all 0.888  conf 0.847 [0.801,0.886]
+probe_linsvm                     all 0.890  conf 0.847 [0.801,0.886]
+probe_output_features            all 0.874  conf 0.795 [0.744,0.845]
+paired_conf_auroc_diff {"gmm_prop_disagreement - neg_mean_logprob": [-0.08303448275862069, -0.1490995719432476, -0.015550662515963924, 0.995], "probe_logreg - gmm_prop_disagreement": [0.1458275862068965, 0.08544230783496826, 0.20216234988574044, 0.0], "probe_logreg - neg_mean_logprob": [0.06279310344827582, 0.009395938234718185, 0.1158117897894864, 0.01], "labelfree_logreg_disagreement - gmm_prop_disagreement": [0.10017241379310338, 0.04245740638732913, 0.15375126592136673, 0.0], "gmm_prop_disagreement - answer_len_tokens": [0.08015517241379311, 0.0161967418546365, 0.14905175837146384, 0.01], "probe_logreg - neg_seq_logprob": [0.05113793103448283, -0.0003100993333392499, 0.10455261246127136, 0.029], "probe_logreg - probe_output_features": [0.05175862068965509, -0.0007394981005043516, 0.10569665682314416, 0.027], "gmm_density - neg_seq_logprob": [-0.24337931034482752, -0.3167819535538619, -0.1674460513170062, 1.0]}
+controls {"perm_disagreement_null": {"observed": 0.7009655172413793, "null_mean": 0.5085722413793103, "null_q975": 0.6885931034482758, "p_value": 0.01990049751243781}, "random_direction": {"mean": 0.5028718965517242, "q025": 0.33267931034482756, "q975": 0.6929206896551724}, "sensitivity_K": {"2": 0.44493103448275867, "4": 0.6455862068965517, "8": 0.6514827586206896, "16": 0.7012068965517242}, "sensitivity_pca_dim_diagcov": {"8": 0.7024137931034483, "16": 0.712344827586207, "32": 0.7009655172413793, "64": 0.6805517241379311}}
+label_robustness {"no_truncated": {"neg_mean_logprob": 0.784, "neg_seq_logprob": 0.795655172413793, "gmm_prop_disagreement": 0.7009655172413793, "gmm_density": 0.5522758620689655, "probe_logreg": 0.8467931034482759, "probe_output_features": 0.7950344827586208, "n": 366}, "no_copy": {"neg_mean_logprob": 0.7904689314750291, "neg_seq_logprob": 0.8043336236933798, "gmm_prop_disagreement": 0.6998765969802555, "gmm_density": 0.5548417537746806, "probe_logreg": 0.8542392566782809, "probe_output_features": 0.7998693379790941, "n": 358, "n_err": 112}, "no_copy_no_truncated": {"neg_mean_logprob": 0.7904689314750291, "neg_seq_logprob": 0.8043336236933798, "gmm_prop_disagreement": 0.6998765969802555, "gmm_density": 0.5548417537746806, "probe_logreg": 0.8542392566782809, "probe_output_features": 0.7998693379790941, "n": 358, "n_err": 112}, "lenient_labels": {"neg_mean_logprob": 0.7623362777947, "neg_seq_logprob": 0.7689232409381663, "gmm_prop_disagreement": 0.7164559853792263, "gmm_density": 0.5416539750228448, "probe_logreg": 0.8649862930246726, "probe_output_features": 0.7694943649101432, "n_err": 98}, "cut_0.3": {"neg_mean_logprob": 0.7542909246942716, "neg_seq_logprob": 0.7624436816133877, "gmm_prop_disagreement": 0.6835443037974683, "gmm_density": 0.5767539154687835, "probe_logreg": 0.8182257026389187, "probe_output_features": 0.7578845741257241, "n": 315, "n_err": 79}, "cut_0.7": {"neg_mean_logprob": 0.8002232142857143, "neg_seq_logprob": 0.810391865079365, "gmm_prop_disagreement": 0.7141617063492064, "gmm_density": 0.548766121031746, "probe_logreg": 0.8572978670634922, "probe_output_features": 0.8091517857142857, "n": 380, "n_err": 128}}
+split_seeds {"1": {"gmm_prop_disagreement": 0.6978978978978978, "probe_logreg": 0.8381047714381048, "neg_mean_logprob": 0.7856523189856522}, "2": {"gmm_prop_disagreement": 0.6650127226463104, "probe_logreg": 0.8519402035623409, "neg_mean_logprob": 0.7722010178117048}, "3": {"gmm_prop_disagreement": 0.6793920693277311, "probe_logreg": 0.8370207457983193, "neg_mean_logprob": 0.7452402836134453}, "4": {"gmm_prop_disagreement": 0.6666337123084528, "probe_logreg": 0.8156862745098039, "neg_mean_logprob": 0.7444059976931948}}
+confounds {"nmi_component_vs_error": 0.06730402964768684, "nmi_component_vs_confident": 0.0678706111202043, "nmi_component_vs_answer_len": 0.07775520338176305, "nmi_component_vs_question_len": 0.022201164132500322, "nmi_component_vs_numeric_answer": 0.09214558958100738, "nmi_component_vs_truncated": 0.0011557298946081305, "conf_auroc_within_answer_length_strata": [{"len_bin": 0, "n": 62, "n_err": 13, "gmm_prop_disagreement": 0.7645211930926217, "probe_logreg": 0.8932496075353218, "neg_seq_logprob": 0.6169544740973313}, {"len_bin": 1, "n": 145, "n_err": 39, "gmm_prop_disagreement": 0.7138364779874213, "probe_logreg": 0.8546202225447508, "neg_seq_logprob": 0.8188195452346395}, {"len_bin": 2, "n": 126, "n_err": 43, "gmm_prop_disagreement": 0.6433174558699916, "probe_logreg": 0.7982628187167274, "neg_seq_logprob": 0.7985430092462874}, {"len_bin": 3, "n": 32, "n_err": 21, "gmm_prop_disagreement": 0.3982683982683982, "probe_logreg": 0.8484848484848485, "neg_seq_logprob": 0.7922077922077921}]}
+calibration: {'ece_seq_prob': 0.1427183354548991, 'ece_seq_prob_after_isotonic': 0.03571026035407565, 'grouping_loss_lb': 0.001666391179615372, 'grouping_loss_null_mean': 5.0175654535324845e-05, 'grouping_loss_null_q95': 0.0023536896251654888, 'grouping_loss_perm_pvalue': 0.09780439121756487}

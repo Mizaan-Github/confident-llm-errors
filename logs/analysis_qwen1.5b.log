@@ -1,0 +1,45 @@
+{
+ "model_dir": "data/qwen1.5b",
+ "N": 1910,
+ "n_layers_plus_emb": 29,
+ "accuracy": 0.3240837696335078,
+ "accuracy_lenient": 0.3539267015706806,
+ "label_agreement_EM_vs_lenient": 0.9701570680628272,
+ "frac_confident": 0.2942408376963351,
+ "n_confident": 562,
+ "n_confident_errors": 173,
+ "error_rate_among_confident": 0.30782918149466193,
+ "error_rate_among_unconfident": 0.8293768545994066,
+ "n_duplicates_removed": 90,
+ "frac_copies_question": 0.025654450261780103,
+ "frac_confident_errors_that_copy": 0.04046242774566474,
+ "frac_truncated": 0.007329842931937173,
+ "n_dev": 955,
+ "n_test": 955,
+ "n_test_confident": 284,
+ "n_test_confident_errors": 84
+}
+selected: {'labelfree': {'position': 'answer', 'layer': 18, 'dev_cv': 0.7056001121584018}, 'supervised': {'position': 'answer', 'layer': 18, 'dev_cv': 0.8534162282064379}, 'fixed': {'position': 'answer', 'layer': 19}} | GMM: 3 full
+copies_question                  all 0.506  conf 0.513 [0.495,0.535]
+answer_len_tokens                all 0.639  conf 0.629 [0.554,0.698]
+question_len_chars               all 0.570  conf 0.599 [0.528,0.668]
+neg_mean_logprob                 all 0.830  conf 0.680 [0.613,0.744]
+neg_seq_logprob                  all 0.853  conf 0.701 [0.638,0.761]
+mean_entropy                     all 0.846  conf 0.733 [0.662,0.795]
+semantic_entropy                 all 0.834  conf 0.512 [0.500,0.530]
+disagreement                     all 0.825  conf 0.500 [0.500,0.500]
+gmm_density                      all 0.533  conf 0.555 [0.485,0.626]
+gmm_prop_disagreement            all 0.593  conf 0.562 [0.496,0.631]
+gmm_prop_logprob                 all 0.594  conf 0.562 [0.496,0.631]
+labelfree_logreg_disagreement    all 0.840  conf 0.758 [0.693,0.819]
+gmm_prop_disagreement_fixed      all 0.588  conf 0.554 [0.489,0.627]
+probe_logreg                     all 0.839  conf 0.773 [0.710,0.832]
+probe_lda                        all 0.834  conf 0.769 [0.706,0.827]
+probe_linsvm                     all 0.839  conf 0.772 [0.710,0.830]
+probe_output_features            all 0.879  conf 0.794 [0.734,0.848]
+paired_conf_auroc_diff {"gmm_prop_disagreement - neg_mean_logprob": [-0.11827380952380939, -0.20101508345138802, -0.035238334720680595, 0.997], "probe_logreg - gmm_prop_disagreement": [0.2114880952380953, 0.12954352484671552, 0.2916285177123385, 0.0], "probe_logreg - neg_mean_logprob": [0.09321428571428592, 0.018930987816688675, 0.16751072258767288, 0.01], "labelfree_logreg_disagreement - gmm_prop_disagreement": [0.195952380952381, 0.11558422023927847, 0.27609070038745803, 0.0], "gmm_prop_disagreement - answer_len_tokens": [-0.06705357142857138, -0.15106413681712133, 0.014528241508354744, 0.945], "probe_logreg - neg_seq_logprob": [0.07238095238095243, -0.0013492794814049512, 0.1443251335176611, 0.026], "probe_logreg - probe_output_features": [-0.02017857142857138, -0.08047862730100103, 0.03729661186902405, 0.758], "gmm_density - neg_seq_logprob": [-0.14589285714285716, -0.2528014062762611, -0.031153074256522424, 0.993]}
+controls {"perm_disagreement_null": {"observed": 0.5619642857142857, "null_mean": 0.5146002976190477, "null_q975": 0.5664880952380953, "p_value": 0.17412935323383086}, "random_direction": {"mean": 0.4954065476190476, "q025": 0.3747886904761905, "q975": 0.6094538690476192}, "sensitivity_K": {"2": 0.5242857142857142, "4": 0.5773809523809523, "8": 0.6624404761904762, "16": 0.662767857142857}, "sensitivity_pca_dim_diagcov": {"8": 0.5829761904761904, "16": 0.5827976190476191, "32": 0.5932738095238095, "64": 0.584047619047619}}
+label_robustness {"no_truncated": {"neg_mean_logprob": 0.6802380952380951, "neg_seq_logprob": 0.7010714285714286, "gmm_prop_disagreement": 0.5619642857142857, "gmm_density": 0.5551785714285714, "probe_logreg": 0.773452380952381, "probe_output_features": 0.7936309523809524, "n": 284}, "no_copy": {"neg_mean_logprob": 0.6873051502681131, "neg_seq_logprob": 0.7080059857837636, "gmm_prop_disagreement": 0.5651577503429356, "gmm_density": 0.5437086918568399, "probe_logreg": 0.7737249033545329, "probe_output_features": 0.7926798852724778, "n": 279, "n_err": 81}, "no_copy_no_truncated": {"neg_mean_logprob": 0.6873051502681131, "neg_seq_logprob": 0.7080059857837636, "gmm_prop_disagreement": 0.5651577503429356, "gmm_density": 0.5437086918568399, "probe_logreg": 0.7737249033545329, "probe_output_features": 0.7926798852724778, "n": 279, "n_err": 81}, "lenient_labels": {"neg_mean_logprob": 0.6994851994851995, "neg_seq_logprob": 0.7148005148005149, "gmm_prop_disagreement": 0.5938545688545689, "gmm_density": 0.5332046332046332, "probe_logreg": 0.7965894465894466, "probe_output_features": 0.8014800514800515, "n_err": 74}, "cut_0.3": {"neg_mean_logprob": 0.6400701899256813, "neg_seq_logprob": 0.6552436003303055, "gmm_prop_disagreement": 0.5583195706028076, "gmm_density": 0.5459331131296449, "probe_logreg": 0.7384393063583815, "probe_output_features": 0.777869529314616, "n": 229, "n_err": 56}, "cut_0.7": {"neg_mean_logprob": 0.7063844315466028, "neg_seq_logprob": 0.7335999609813197, "gmm_prop_disagreement": 0.5700629176218115, "gmm_density": 0.5192898600204848, "probe_logreg": 0.7823733112227479, "probe_output_features": 0.8172462566453691, "n": 304, "n_err": 101}}
+split_seeds {"1": {"gmm_prop_disagreement": 0.5273590173087661, "probe_logreg": 0.7959550840622868, "neg_mean_logprob": 0.6816800049630871}, "2": {"gmm_prop_disagreement": 0.5499886775362319, "probe_logreg": 0.7851562500000001, "neg_mean_logprob": 0.6816689311594203}, "3": {"gmm_prop_disagreement": 0.5109223994967691, "probe_logreg": 0.7919597415222737, "neg_mean_logprob": 0.6613484302624808}, "4": {"gmm_prop_disagreement": 0.5860291503732669, "probe_logreg": 0.7728403839317455, "neg_mean_logprob": 0.7024528972627089}}
+confounds {"nmi_component_vs_error": 0.011928097080514349, "nmi_component_vs_confident": 0.010568532671103586, "nmi_component_vs_answer_len": 0.08263512763744833, "nmi_component_vs_question_len": 0.0011296485426696063, "nmi_component_vs_numeric_answer": 0.03650475844106091, "nmi_component_vs_truncated": 0.009967645881881253, "conf_auroc_within_answer_length_strata": [{"len_bin": 0, "n": 28, "n_err": 3, "gmm_prop_disagreement": 0.44, "probe_logreg": 0.8933333333333333, "neg_seq_logprob": 0.88}, {"len_bin": 1, "n": 90, "n_err": 25, "gmm_prop_disagreement": 0.5535384615384615, "probe_logreg": 0.7661538461538462, "neg_seq_logprob": 0.7501538461538462}, {"len_bin": 2, "n": 126, "n_err": 33, "gmm_prop_disagreement": 0.5312805474095798, "probe_logreg": 0.7279244053437601, "neg_seq_logprob": 0.6871945259042033}, {"len_bin": 3, "n": 36, "n_err": 20, "gmm_prop_disagreement": 0.428125, "probe_logreg": 0.715625, "neg_seq_logprob": 0.40625}]}
+calibration: {'ece_seq_prob': 0.056932496332833094, 'ece_seq_prob_after_isotonic': 0.022914934464102685, 'grouping_loss_lb': 0.007710923300648855, 'grouping_loss_null_mean': -4.155927350135115e-05, 'grouping_loss_null_q95': 0.0021218512814784457, 'grouping_loss_perm_pvalue': 0.001996007984031936}
